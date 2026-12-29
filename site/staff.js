@@ -18,6 +18,13 @@ async function api(method, path, body) {
   catch { throw { error: "The shop's server cannot be reached. Is its window still open?" }; }
   const d = await r.json().catch(() => null); if (!r.ok) throw { status: r.status, error: d?.error || "This page needs the shop's server", field: d?.field }; return d;
 }
+// Online, the slow part of protecting a password happens on this device, and only the scrambled result is sent
+let stretch = false;
+async function secret(kind, who, pw) {
+  if (!stretch) return pw; const e = new TextEncoder(), k = await crypto.subtle.importKey("raw", e.encode(pw), "PBKDF2", false, ["deriveBits"]);
+  return [...new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-512", salt: e.encode(`resham:${kind}:${who.trim().toLowerCase()}`), iterations: 210000 }, k, 256))].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+const long = (pw, field = "password") => { if (pw.length < 12) throw { error: "Use at least 12 characters", field }; return pw; };
 let sayT; function say(t) { const e = $("#say"); e.textContent = t; e.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove("on"), 4000); }
 
 const field = (label, name, value = "", more = "") => `<label>${label}<input name="${name}" value="${esc(value)}" ${more}></label>`;
@@ -79,8 +86,8 @@ let last = "", arrived = []; function enter(view) { if (view === last) return ou
 async function fetchAll(quiet) { try { const d = await api("GET", "all"); if (d.me.fresh) { all = d; return draw(); } d.pieces.forEach((p, i) => p.pos = i); if (all?.orders) { const had = new Set([...all.orders, ...all.visits].map(x => x.id)); arrived = [...d.orders, ...d.visits].filter(x => !had.has(x.id)).map(x => x.id); } const news = all?.orders && d.orders.length + d.visits.length > all.orders.length + all.visits.length; all = d; if (!quiet || (["orders", "visits"].includes(tab) && document.activeElement?.tagName !== "SELECT")) draw(); if (news) say("Something new has arrived"); } catch (e) { if (e.status === 401) { all = null; door(); } else if (!quiet) say(e.error); } }
 async function door() {
   $("#tabs").innerHTML = ""; let r; try { r = await api("GET", "ready"); } catch { out.innerHTML = `<h2>Start the shop first</h2><p>Staff tools need the shop's server. Double-click “Start the shop” in the jewellery folder, then open this page from there.</p>`; return; }
-  if (r.signedin) return fetchAll();
-  out.innerHTML = r.setup ? `<h2>Choose your staff sign-in</h2><p>You do this once. Pick a password you use nowhere else, and keep it somewhere safe.</p><form id="setup" class="door">${field("Username", "name", "", 'autocomplete="username"')}${field("Password, 12 or more characters", "password", "", 'type="password" autocomplete="new-password"')}<button>Set up and sign in</button></form>`
+  stretch = !!r.stretch; if (r.signedin) return fetchAll();
+  out.innerHTML = r.setup ? `<h2>Choose your staff sign-in</h2><p>You do this once. Pick a password you use nowhere else, and keep it somewhere safe.</p><form id="setup" class="door">${field("Username", "name", "", 'autocomplete="username"')}${field("Password, 12 or more characters", "password", "", 'type="password" autocomplete="new-password"')}${r.needcode ? field("Setup code, from the file on your computer", "code", "", 'autocomplete="off" autocapitalize="characters"') : ""}<button>Set up and sign in</button></form>`
     : `<h2>Staff sign-in</h2><form id="signin" class="door">${field("Username", "name", "", 'autocomplete="username"')}${field("Password", "password", "", 'type="password" autocomplete="current-password"')}<button>Sign in</button></form>`; enter("door");
 }
 
@@ -130,14 +137,14 @@ document.addEventListener("change", async e => {
 document.addEventListener("submit", async e => {
   e.preventDefault(); const f = e.target, b = $("button:not([type])", f), v = n => f.elements[n].value.trim(), pw = n => f.elements[n].value; f.querySelectorAll(".bad").forEach(x => x.remove()); b.disabled = true;
   try {
-    if (f.id === "setup" || f.id === "signin") { await api("POST", f.id, { name: v("name"), password: pw("password") }); await fetchAll(); }
+    if (f.id === "setup" || f.id === "signin") { if (f.id === "setup") long(pw("password")); await api("POST", f.id, { name: v("name"), password: await secret("staff", v("name"), pw("password")), ...(f.elements.code ? { code: v("code") } : {}) }); await fetchAll(); }
     if (f.id === "prices") { const o = { rates: {}, stones: {}, auto: f.elements.auto.checked }; for (const i of f.elements) { const k = i.name?.slice(2); if (i.name?.[1] !== ":") continue; if (i.name[0] === "m") o[k] = +i.value; else o[i.name[0] === "r" ? "rates" : "stones"][k] = +i.value; }
       await api("PUT", "prices", o); if (o.auto) await api("POST", "market", { approve: false }); say("Prices saved"); await fetchAll(); }
     if (f.id === "gateway") { await api("PUT", "payments", { name: v("name"), link: v("link") }); say("Gateway saved"); await fetchAll(); }
     if (f.id === "details") { await api("PUT", "shop", { ...Object.fromEntries(["name", "phone", "email", "address", "hours"].map(n => [n, v(n)])), days: [...f.querySelectorAll("[name=day]:checked")].map(i => +i.value), slots: v("slots").split(",").map(s => s.trim()).filter(Boolean).map(s => /^\d:/.test(s) ? "0" + s : s) }); say("Details saved"); await fetchAll(); }
-    if (f.id === "pass") { await api("PUT", "password", { old: pw("old"), password: pw("password") }); say("Password changed"); f.reset(); tab = "orders"; await fetchAll(); }
+    if (f.id === "pass") { await api("PUT", "password", { old: await secret("staff", all.me.name, pw("old")), password: await secret("staff", all.me.name, long(pw("password"))) }); say("Password changed"); f.reset(); tab = "orders"; await fetchAll(); }
     if (f.id === "personForm") {
-      const o = { owner: v("role") === "Owner", perms: [...f.querySelectorAll("[name=job]:checked")].map(b => b.value) }; if (!person.id || pw("password")) o.password = pw("password");
+      const o = { owner: v("role") === "Owner", perms: [...f.querySelectorAll("[name=job]:checked")].map(b => b.value) }; if (!person.id || pw("password")) o.password = await secret("staff", person.id ? person.name : v("name"), long(pw("password")));
       if (person.id) await api("PUT", "people/" + person.id, { ...o, active: f.elements.active.checked }); else await api("POST", "people", { ...o, name: v("name") });
       say(person.id ? "Saved" : "Employee added. Give them their username and first password"); person = null; await fetchAll();
     }

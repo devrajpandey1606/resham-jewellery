@@ -29,10 +29,16 @@ async function api(method, path, body, wait = 20000) {
   catch { throw { error: "The shop cannot be reached. Check your connection and try again" }; }
   const d = await r.json().catch(() => null); if (!r.ok) throw { status: r.status, error: d?.error || "Something went wrong. Please try again", field: d?.field }; return d;
 }
+// Online, the slow part of protecting a password happens on this device, and only the scrambled result is sent
+let stretch = false;
+async function secret(kind, who, pw) {
+  if (!stretch) return pw; const e = new TextEncoder(), k = await crypto.subtle.importKey("raw", e.encode(pw), "PBKDF2", false, ["deriveBits"]);
+  return [...new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-512", salt: e.encode(`resham:${kind}:${who.trim().toLowerCase()}`), iterations: 210000 }, k, 256))].map(x => x.toString(16).padStart(2, "0")).join("");
+}
 async function connect() {
   if (!location.protocol.startsWith("http")) return;
   try {
-    const d = await api("GET", "shop", null, 8000); Object.assign(SHOP, d.shop); Object.assign(RATES, d.rates); GST = d.gst; Object.assign(SIZES, d.sizes); Object.assign(DESIGN, d.design); PIECES.splice(0, PIECES.length, ...d.pieces); market = d.market; payOn = d.pay; latest = JSON.stringify(d);
+    const d = await api("GET", "shop", null, 8000); Object.assign(SHOP, d.shop); Object.assign(RATES, d.rates); GST = d.gst; Object.assign(SIZES, d.sizes); Object.assign(DESIGN, d.design); PIECES.splice(0, PIECES.length, ...d.pieces); stretch = !!d.stretch; market = d.market; payOn = d.pay; latest = JSON.stringify(d);
     live = true; down = false; bag = bag.filter(known); await whoami();
   } catch (e) { down = e.status !== 404; } // 404 means these pages are hosted without the server
 }
@@ -255,11 +261,11 @@ document.addEventListener("submit", e => {
     const l = load("letters", []), m = val("email").toLowerCase(); if (!l.includes(m)) save("letters", [m, ...l]); f.reset(); $(".done", f).textContent = "You are on the list."; return;
   }
   const EMAIL = ["email", v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), "Enter an email address, like name@example.com"], NEW = ["password", () => f.elements.password.value.length > 9, "Use at least 10 characters"];
-  const inside = async (path, body) => { await api("POST", path, { ...body, password: f.elements.password.value }); await whoami(); wall(); openPanel("account"); };
+  const inside = async (path, body) => { await api("POST", path, { ...body, password: await secret("customer", body.email, f.elements.password.value) }); await whoami(); wall(); openPanel("account"); };
   if (f.id === "signin" && check(f, [EMAIL, ["password", v => !!v, "Enter your password"]])) send(f, () => inside("signin", { email: val("email") }));
   if (f.id === "signup" && check(f, [...PERSON, EMAIL, NEW])) send(f, () => inside("signup", { name: val("name"), phone: val("phone"), email: val("email") }));
   if (f.id === "reset" && check(f, [EMAIL, ["code", v => !!v, "Enter the code from the shop"], NEW])) send(f, () => inside("reset", { email: val("email"), code: val("code") }));
-  if (f.id === "forget" && check(f, [["password", v => !!v, "Enter your password"]])) send(f, async () => { await api("DELETE", "me", { password: f.elements.password.value }); me = null; panel.close(); toast("Your account is deleted"); });
+  if (f.id === "forget" && check(f, [["password", v => !!v, "Enter your password"]])) send(f, async () => { await api("DELETE", "me", { password: await secret("customer", me.customer.email, f.elements.password.value) }); me = null; panel.close(); toast("Your account is deleted"); });
 });
 // times that are already booked cannot be picked
 $("#visitForm").date.addEventListener("change", async e => { if (!live || !e.target.value) return; try { const { taken } = await api("GET", "visits?date=" + encodeURIComponent(e.target.value)); for (const o of $("#visitForm").time.options) if (o.value) { o.disabled = taken.includes(o.value); o.textContent = clock(o.value) + (o.disabled ? ", taken" : ""); } } catch {} });
