@@ -20,7 +20,7 @@ const piece = id => PIECES.find(p => p.id === id);
 const photo = (n, end = "") => `${n.startsWith("m-") ? "media" : "photos"}/${n}${end}.webp`; // photos added by staff are in media
 
 // ---------- the shop's server ----------
-// With the server running, everything is kept there. Opened as a plain file, the shop is a demonstration that keeps things in this browser.
+// With the server running, everything is kept there. Opened as a plain file, the shop keeps things in this browser.
 let live = false, down = false, me = null, orderKey = null, market = null, payOn = null, latest = "";
 // Prices and stock move while the page is open, so it looks again each minute, but never under somebody's hands
 setInterval(async () => { if (!live || document.hidden || dlg.open || panel.open) return; try { const d = await api("GET", "shop", null, 8000); if (JSON.stringify(d) !== latest && !dlg.open && !panel.open) { await connect(); refresh(); } } catch {} }, 60000);
@@ -165,7 +165,7 @@ const VIEWS = {
       <p class="small">${payOn ? `Online payments are handled by ${esc(payOn.name)}. We never see your card or bank details.` : "Nothing is charged now. We call to confirm, and you pay when you collect or receive your order."}</p>
       <button class="btn" type="submit">Place the order</button><button type="button" class="link" data-open="bag">Back to your bag</button></form>`;
   },
-  thanks(o) { return head("Thank you") + `<svg class="gem" viewBox="0 0 64 56" aria-hidden="true"><path pathLength="1" d="M14 3h36l12 16-30 34L2 19 14 3ZM2 19h60M14 3l9 16 9-16 9 16 9-16M23 19l9 34 9-34"/></svg><p>Order <strong>${esc(o.id)}</strong> is placed, for ${rupees(o.total)}.</p>${o.link ? `<p><a class="btn" href="${esc(o.link.url)}" target="_blank" rel="noopener noreferrer">Pay ${rupees(o.total)} with ${esc(o.link.name)}</a></p><p>The page opens in a new tab. If it asks for a note or reference, write <strong>${esc(o.id)}</strong>.</p>` : ""}<p>${o.how === "Deliver" ? "We will call to confirm before we send it." : "We will call when it is ready to collect."}</p>${live ? "" : `<p class="small">This is a demonstration: the order is kept in this browser only.</p>`}<p><button type="button" class="btn" data-close>Keep looking</button></p>`; },
+  thanks(o) { return head("Thank you") + `<svg class="gem" viewBox="0 0 64 56" aria-hidden="true"><path pathLength="1" d="M14 3h36l12 16-30 34L2 19 14 3ZM2 19h60M14 3l9 16 9-16 9 16 9-16M23 19l9 34 9-34"/></svg><p>Order <strong>${esc(o.id)}</strong> is placed, for ${rupees(o.total)}.</p>${o.link ? `<p><a class="btn" href="${esc(o.link.url)}" target="_blank" rel="noopener noreferrer">Pay ${rupees(o.total)} with ${esc(o.link.name)}</a></p><p>The page opens in a new tab. If it asks for a note or reference, write <strong>${esc(o.id)}</strong>.</p>` : ""}<p>${o.how === "Deliver" ? "We will call to confirm before we send it." : "We will call when it is ready to collect."}</p>${live ? "" : `<p class="small">This copy of the shop keeps the order in this browser only, so nobody else sees it.</p>`}<p><button type="button" class="btn" data-close>Keep looking</button></p>`; },
   saved() {
     return head("Saved pieces") + (saved.length ? saved.map(id => { const p = piece(id); return `<div class="row"><a href="#piece/${id}" data-close><img src="${photo(p.photo, "-s")}" alt="" width="96" height="96"></a><div><strong>${esc(p.name)}</strong><small>${esc(p.kind)}</small><a class="link" href="#piece/${id}" data-close>See it</a> <button type="button" class="link" data-save="${id}" data-gone aria-pressed="true" aria-label="Remove ${esc(p.name)}">Remove</button></div><div class="cost">${rupees(priceOf(p).total)}</div></div>`; }).join("") : `<p>Press the heart on any picture to keep it here.</p>`);
   },
@@ -327,7 +327,7 @@ const topBar = $(".bar"); function bar() { topBar.classList.toggle("on", scrollY
 addEventListener("scroll", bar, { passive: true }); addEventListener("resize", bar);
 // the shop's own details, as staff last saved them
 function details() {
-  $("#payNote").textContent = "A demonstration shop. The pieces are computer-made pictures" + (payOn ? "." : ", and no payment is taken.");
+  $("#payNote").textContent = "A portfolio project. The pieces are computer-made pictures" + (payOn ? "." : ", and no payment is taken.");
   document.title = `${SHOP.name} | Fine jewellery`; $$("[data-name]").forEach(e => e.textContent = SHOP.name);
   $("#address").innerHTML = `${esc(SHOP.address)}<br>${esc(SHOP.hours)}<br><a href="tel:${esc(SHOP.phone.replace(/\s/g, ""))}">${esc(SHOP.phone)}</a><br><a href="mailto:${esc(SHOP.email)}">${esc(SHOP.email)}</a>`;
   const t = $("#visitForm").time, was = t.value; t.innerHTML = `<option value="">Choose</option>` + SHOP.open.slots.map(s => `<option value="${s}">${clock(s)}</option>`).join(""); t.value = SHOP.open.slots.includes(was) ? was : "";
