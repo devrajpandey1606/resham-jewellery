@@ -74,6 +74,7 @@
 .bad { animation: nudge .4s var(--ease); } @keyframes nudge { 0% { transform: translateX(-.5rem); opacity: 0; } 60% { transform: translateX(.15rem); } }
 
 /* ---------- prices and the rest ---------- */
+.price { overflow-x: clip; } /* rows slide in from the right without widening the page on phones */
 .moves .price tr { opacity: 0; transform: translateX(1.5rem); } .moves .price table.in tr { opacity: 1; transform: none; transition: opacity .7s, transform .8s var(--ease); } .moves .price table.in tr:nth-child(2) { transition-delay: .1s; } .moves .price table.in tr:nth-child(3) { transition-delay: .2s; } .moves .price table.in tfoot tr { transition-delay: .32s; }
 
 /* ---------- silk that drifts as the page scrolls ---------- */
