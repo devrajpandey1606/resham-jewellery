@@ -1,0 +1,100 @@
+/* Movement for motion.js. The .moves class is there only when the visitor's device allows motion. */
+
+/* ---------- lettering ---------- */
+.word { display: inline-block; clip-path: inset(-.15em -.1em -.22em); }
+.word > span { display: inline-block; }
+.moves .split .word > span { transform: translateY(115%) rotate(4deg); transform-origin: 0 100%; }
+.moves .split.in .word > span { transform: none; transition: transform .95s var(--ease) calc(var(--n) * 75ms + var(--wait, 0ms)); }
+.moves .say h1:not(.split) { animation: late 0s 2s both; }
+@keyframes late { from { opacity: 0; } }
+.moves .say p, .moves .say .acts > * { animation: rise .9s var(--ease) .55s both; }
+.moves .say .acts > :nth-child(1) { animation-delay: .7s; } .moves .say .acts > :nth-child(2) { animation-delay: .8s; }
+@keyframes rise { from { opacity: 0; transform: translateY(1.4rem); } }
+.moves .bar { animation: settle .9s var(--ease) .15s backwards; }
+@keyframes settle { from { opacity: 0; transform: translateY(-1rem); } }
+
+/* ---------- the wall: each picture unveils from its own colour, then light crosses it ---------- */
+.tile { isolation: isolate; }
+.tile .sum, .heart { z-index: 2; }
+.moves .tile::before { content: ""; position: absolute; inset: -1px; z-index: 1; background: var(--bg); transform-origin: 50% 0; pointer-events: none; }
+.moves .tile.in::before { transform: scaleY(0); transition: transform 1.05s cubic-bezier(.7,0,.2,1) var(--wait, 0ms); }
+.moves .tile.seen::before { transition: none; }
+.moves .tile img:first-child { transform: scale(1.16); }
+.moves .tile.in img:first-child { transform: none; transition: transform 1.5s var(--ease) var(--wait, 0ms); }
+.moves .tile.seen img:first-child { transition: transform .9s var(--ease); }
+.moves .tile::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgb(255 250 235 / .34) 50%, transparent 62%); transform: translateX(-101%); }
+.moves .tile.in:not(.seen)::after { animation: gleam 1.3s ease-out calc(var(--wait, 0ms) + .75s) backwards; }
+@keyframes gleam { from { transform: translateX(-101%); } to { transform: translateX(101%); } }
+@media (hover: hover) {
+  .moves .tile:hover::after { animation: gleam-again 1s ease-out; }
+  .moves .tile.in:hover img { transform: scale(1.045); transition: transform .9s var(--ease), opacity .55s; }
+  .moves .tile strong { display: inline-block; transition: transform .5s var(--ease); } .moves .tile:hover strong { transform: translateX(.35rem); }
+}
+@keyframes gleam-again { from { transform: translateX(-101%); } to { transform: translateX(101%); } }
+
+/* ---------- hearts and buttons ---------- */
+.heart::after { content: ""; position: absolute; left: 50%; top: 50%; width: 2rem; height: 2rem; margin: -1rem; border: 2px solid currentColor; border-radius: 50%; opacity: 0; pointer-events: none; }
+.moves .heart.just svg { animation: beat .55s var(--ease); } .moves .heart.just::after { animation: ring .6s ease-out; }
+@keyframes beat { 0% { transform: scale(.6); } 45% { transform: scale(1.4); } 100% { transform: scale(1.12); } }
+@keyframes ring { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(1.5); } }
+.btn { position: relative; overflow: hidden; }
+@media (hover: hover) {
+  .moves .btn::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .38) 50%, transparent 65%); transform: translateX(-101%); }
+  .moves .btn:hover::after { animation: gleam-again .8s ease-out; }
+}
+.moves .btn, .moves .picks span { transition: background-color .25s, color .25s, border-color .25s, transform .2s var(--ease); }
+.moves .btn:active, .moves .picks label:active span { transform: scale(.96); }
+.moves #shopMenu a { animation: rise .55s var(--ease) both; } .moves #shopMenu a:nth-child(2) { animation-delay: 60ms; } .moves #shopMenu a:nth-child(3) { animation-delay: 120ms; } .moves #shopMenu a:nth-child(4) { animation-delay: 180ms; }
+
+/* ---------- a piece opening out of the wall ---------- */
+::view-transition { pointer-events: none; }
+::view-transition-group(piece) { animation-duration: .62s; animation-timing-function: cubic-bezier(.3,.75,.15,1); }
+::view-transition-old(piece), ::view-transition-new(piece) { height: 100%; width: 100%; object-fit: cover; overflow: clip; }
+[data-morph=piece]::view-transition-old(root), [data-morph=piece]::view-transition-new(root) { animation-duration: .42s; }
+[data-morph=wall]::view-transition-group(*) { animation-duration: .6s; animation-timing-function: cubic-bezier(.3,.75,.15,1); }
+[data-morph] #piece[open] { animation: none; }
+.moves #piece .facts > * { animation: rise .7s var(--ease) both; }
+.moves #piece .facts > :nth-child(1) { animation-delay: .16s; } .moves #piece .facts > :nth-child(2) { animation-delay: .22s; } .moves #piece .facts > :nth-child(3) { animation-delay: .28s; } .moves #piece .facts > :nth-child(4) { animation-delay: .34s; } .moves #piece .facts > :nth-child(5) { animation-delay: .4s; }
+.shots img { transition: opacity .5s, transform 1s var(--ease); } .moves .shots > img.out { transform: scale(1.08); }
+
+/* ---------- ring designer ---------- */
+.design { position: relative; overflow: hidden; } .design form { position: relative; color: var(--on); transition: color .35s; } .design.now, .design.now * { transition: none !important; }
+.wash { position: absolute; width: 200px; height: 200px; margin: -100px; border-radius: 50%; background: var(--bg); will-change: transform; pointer-events: none; }
+.stage { z-index: 1; } .moves .stage img { transition: opacity .7s, transform 1.3s var(--ease); } .moves .stage img.out { transform: scale(1.09); }
+
+/* ---------- bag and side panel ---------- */
+.fly { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; object-fit: cover; pointer-events: none; will-change: transform; }
+#panel[open] { animation: none; }
+.moves #panel { transform: translateX(100%); transition: transform .45s var(--ease), overlay .45s allow-discrete, display .45s allow-discrete; } .moves #panel[open] { transform: none; }
+.moves dialog::backdrop { opacity: 0; transition: opacity .4s, overlay .4s allow-discrete, display .4s allow-discrete; } .moves dialog[open]::backdrop { opacity: 1; }
+@starting-style { .moves #panel[open] { transform: translateX(100%); } .moves dialog[open]::backdrop { opacity: 0; } }
+.moves #panel.fresh > :not(.x):not(#toast) { animation: rise .55s var(--ease) both; } .moves #panel.fresh > :nth-child(3) { animation-delay: 70ms; } .moves #panel.fresh > :nth-child(4) { animation-delay: 130ms; } .moves #panel.fresh > :nth-child(5) { animation-delay: 190ms; } .moves #panel.fresh > :nth-child(n+6) { animation-delay: 240ms; }
+.gem { width: 5.5rem; margin: .4rem 0 1.2rem; fill: none; stroke: var(--wine); stroke-width: 1.6; stroke-linejoin: round; display: block; }
+.moves .gem path { stroke-dasharray: 1; animation: draw 1.5s cubic-bezier(.5,0,.2,1) .25s both; } @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.bad { animation: nudge .4s var(--ease); } @keyframes nudge { 0% { transform: translateX(-.5rem); opacity: 0; } 60% { transform: translateX(.15rem); } }
+
+/* ---------- prices and the rest ---------- */
+.moves .price tr { opacity: 0; transform: translateX(1.5rem); } .moves .price table.in tr { opacity: 1; transform: none; transition: opacity .7s, transform .8s var(--ease); } .moves .price table.in tr:nth-child(2) { transition-delay: .1s; } .moves .price table.in tr:nth-child(3) { transition-delay: .2s; } .moves .price table.in tfoot tr { transition-delay: .32s; }
+
+/* ---------- silk that drifts as the page scrolls ---------- */
+.quote, .visit { position: relative; isolation: isolate; overflow: clip; background: none; background-color: #f4dcab; } .visit { background-color: #4a1350; }
+.quote::before, .visit::before { content: ""; position: absolute; inset: -14% 0; z-index: -1; background: url(photos/cream-vanilla.webp) center/cover; }
+.visit::before { background: linear-gradient(rgb(50 10 56 / .58), rgb(50 10 56 / .58)), url(photos/cream-plum.webp) center/cover; }
+@supports (animation-timeline: view()) {
+  .moves .quote::before, .moves .visit::before { animation: drift linear both; animation-timeline: view(); } @keyframes drift { from { transform: translateY(-9%); } to { transform: translateY(9%); } }
+  .moves .hero picture, .moves .hero canvas { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0 100vh; } @keyframes sink { to { transform: translateY(14%); } }
+  .moves .hero .say { animation: lift linear both; animation-timeline: scroll(root); animation-range: 0 80vh; } @keyframes lift { to { transform: translateY(-3rem); opacity: .15; } }
+}
+
+/* ---------- everything else: nothing snaps ---------- */
+.moves .lift { opacity: 0; transform: translateY(1.5rem); } .moves .lift.in { opacity: 1; transform: none; transition: opacity .8s var(--ease) var(--wait, 0ms), transform .9s var(--ease) var(--wait, 0ms); }
+.moves #shopMenu { animation: none; transition: opacity .28s, transform .38s var(--ease), display .38s allow-discrete; } .moves #shopMenu[hidden] { opacity: 0; transform: translateY(-1rem); pointer-events: none; }
+.moves #addr { transition: opacity .35s, transform .45s var(--ease), display .35s allow-discrete; } .moves #addr[hidden] { opacity: 0; transform: translateY(-.6rem); }
+@starting-style { .moves #shopMenu:not([hidden]) { opacity: 0; transform: translateY(-1rem); } .moves #addr:not([hidden]) { opacity: 0; transform: translateY(-.6rem); } }
+.count span { display: inline-block; min-width: 1.2rem; text-align: center; } .moves .count span.tap { animation: tap .38s var(--ease); } @keyframes tap { 0% { transform: scale(1.6); } }
+.moves .count button:active, .moves .swap button:active, .moves .x:active { transform: scale(.88); } .count button, .swap button, .x { transition: transform .2s var(--ease), border-color .3s; }
+.moves .done:not(:empty) { animation: rise .6s var(--ease); }
+.moves .filters button, .moves .bar nav > a, .moves .tools button { transition: color .3s, border-color .3s; }
+label > :is(input, select, textarea) { transition: box-shadow .25s; } .ringsize i { transition: width .25s var(--ease), height .25s var(--ease); }
+.moves .foot li :is(a, button), .moves .link { transition: transform .3s var(--ease); } @media (hover: hover) { .moves .foot li :is(a, button):hover { transform: translateX(.3rem); } .moves .swap button:hover { transform: translateY(-.2rem); } }
+.moves #panel details[open] > form { animation: rise .5s var(--ease); }

@@ -1,0 +1,33 @@
+:root { --ink: #3a0718; --wine: #8f0f38; --line: rgb(58 7 24 / .22); }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 1.6rem clamp(1rem, 4vw, 4rem) 5rem; background: #ffefcf; color: var(--ink); font: 400 1.0625rem/1.5 Mukta, "Segoe UI", sans-serif; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+h1, h2, h3 { font-family: Bellefair, "Palatino Linotype", serif; font-weight: 400; line-height: 1.1; margin: 0; }
+h1 { font-size: 2.8rem; } h2 { font-size: 2.1rem; margin: 2.2rem 0 .8rem; } h3 { font-size: 1.5rem; margin: 1.4rem 0 .6rem; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 1px solid; border-radius: 99px; min-height: 2.75rem; padding: 0 1.2rem; cursor: pointer; }
+button:hover, form button:not([type]) { background: var(--ink); color: #ffefcf; border-color: var(--ink); } form button:not([type]):hover { background: var(--wine); } button:disabled { opacity: .6; }
+#tabs { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; border-bottom: 1px solid var(--line); margin-top: 1rem; }
+#tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 0; } #tabs button:hover { background: none; color: var(--wine); } #tabs [aria-pressed=true] { border-color: var(--wine); font-weight: 600; } #tabs [data-out] { margin-left: auto; }
+.wrap { overflow-x: auto; } table { border-collapse: collapse; width: 100%; min-width: 44rem; }
+th, td { text-align: left; vertical-align: top; padding: .8rem 1rem .8rem 0; border-top: 1px solid var(--line); } th { font-weight: 600; } td, .lines { white-space: pre-line; } td b { font-weight: 600; } td img { display: block; object-fit: cover; }
+tr.Cancelled td, tr.Completed td { opacity: .62; }
+form { max-width: 62rem; } .door { max-width: 26rem; display: grid; gap: 1.1rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.1rem 1.6rem; align-items: end; margin-bottom: 1.2rem; }
+label { font-weight: 500; display: block; } input, select, textarea { font: inherit; font-weight: 400; color: inherit; background: #fff8e8; border: 1px solid rgb(58 7 24 / .45); border-radius: .3rem; min-height: 2.75rem; padding: .3rem .6rem; } label > input:not([type=checkbox], [type=radio]), label > select, label > textarea { display: block; width: 100%; margin-top: .25rem; }
+.tick { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; font-weight: 400; } .tick input { flex: none; margin: 0; width: 1.2rem; min-height: 1.2rem; accent-color: var(--wine); }
+.warn { border: 1px solid var(--wine); border-left-width: 6px; padding: .6rem 1.2rem 1rem; margin: 0 0 1.2rem; max-width: 62rem; } input:disabled { background: transparent; }
+fieldset { border: 0; padding: 0; margin: 0 0 1.4rem; } legend { font-weight: 600; padding: 0; } input:disabled, select:disabled { opacity: .6; } input[type=radio] { accent-color: var(--wine); width: 1.2rem; min-height: 1.2rem; }
+.photo { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: end; margin-bottom: 1.3rem; } .photo img { object-fit: cover; }
+.bad { display: block; color: var(--wine); font-weight: 600; font-size: .9375rem; margin-top: .3rem; }
+:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+#say { position: fixed; left: 50%; bottom: 1.4rem; transform: translateX(-50%); background: var(--ink); color: #ffefcf; border-radius: 99px; padding: .7rem 1.4rem; opacity: 0; pointer-events: none; transition: opacity .25s; max-width: calc(100vw - 2rem); } #say.on { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .enter > * { animation: up .42s cubic-bezier(.2,.7,.2,1) backwards; } .enter > :nth-child(2) { animation-delay: 40ms; } .enter > :nth-child(n+3) { animation-delay: 80ms; }
+  .enter tbody tr { animation: up .4s cubic-bezier(.2,.7,.2,1) backwards; } .enter tbody tr:nth-child(1) { animation-delay: 60ms; } .enter tbody tr:nth-child(2) { animation-delay: 95ms; } .enter tbody tr:nth-child(3) { animation-delay: 130ms; } .enter tbody tr:nth-child(4) { animation-delay: 165ms; } .enter tbody tr:nth-child(5) { animation-delay: 200ms; } .enter tbody tr:nth-child(n+6) { animation-delay: 230ms; }
+  @keyframes up { from { opacity: 0; transform: translateY(.9rem); } }
+  tr.arrived td { animation: arrive 4s ease-out; } @keyframes arrive { from { background: #ffd98f; } }
+  button { transition: background-color .2s, color .2s, border-color .25s, transform .15s; } button:active { transform: scale(.96); } #tabs button { transition: color .2s, border-color .3s; }
+  #say { transform: translate(-50%, 1rem); transition: opacity .25s, transform .35s cubic-bezier(.2,.7,.2,1); } #say.on { transform: translate(-50%, 0); }
+  .bad { animation: nudge .35s; } @keyframes nudge { 0% { transform: translateX(-.4rem); opacity: 0; } } tr td { transition: opacity .4s; } input, select, textarea { transition: border-color .2s, background-color .2s; }
+}

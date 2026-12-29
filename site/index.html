@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Resham | Fine jewellery</title>
+<meta name="description" content="Gold, diamonds, pearls and coloured stones, made by hand. See every piece, design your own ring or book a private viewing.">
+<meta name="theme-color" content="#8f0f38">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%238f0f38'/><path d='M9 12h14l-7 11zM11 9h10l2 3H9z' fill='%23ffe3a8'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bellefair&family=Mukta:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
+<script src="motion.js"></script>
+</head>
+<body>
+<a class="skip" href="#collection">Skip to the collection</a>
+
+<header id="top" class="bar">
+  <nav aria-label="Main">
+    <div class="drop">
+      <button type="button" id="shopBtn" aria-expanded="false" aria-controls="shopMenu">Shop <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.500 6 6.500 11 1.500"/></svg></button>
+      <div id="shopMenu" hidden></div>
+    </div>
+    <a href="#design" class="wide">Design a ring</a>
+    <a href="#visit" class="wide">Visit</a>
+  </nav>
+  <a class="mark" href="#top" data-name>Resham</a>
+  <div class="tools">
+    <button type="button" data-open="account" class="wide">Account</button>
+    <button type="button" data-open="saved" class="wide">Saved <span data-count="saved"></span></button>
+    <button type="button" data-open="bag">Bag <span data-count="bag"></span></button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-label="Welcome">
+    <picture>
+      <source media="(max-aspect-ratio: 1/1)" srcset="photos/hero-tall-1.webp">
+      <img src="photos/hero-4.webp" width="2000" height="1125" alt="An emerald and diamond ring standing in folds of raspberry satin, with a string of pearls" fetchpriority="high">
+    </picture>
+    <canvas id="light" width="2000" height="1125" aria-hidden="true"></canvas>
+    <div class="say">
+      <h1>Jewellery that holds the light</h1>
+      <p>Gold, diamonds, pearls and coloured stones, made by hand in small numbers.</p>
+      <div class="acts"><a class="btn pale" href="#collection">See the collection</a><a class="btn line" href="#design">Design a ring</a></div>
+    </div>
+    <p class="hint" id="hint" hidden>Move across the picture to move the light</p>
+  </section>
+
+  <section class="quote" aria-labelledby="quoteHead">
+    <h2 id="quoteHead">Quote of the day</h2>
+    <blockquote><p id="quoteText"></p><footer id="quoteBy"></footer></blockquote>
+  </section>
+
+  <section id="collection" class="collection" aria-labelledby="colHead">
+    <div class="head">
+      <h2 id="colHead">The collection</h2>
+      <div class="filters" id="filters" role="group" aria-label="Show"></div>
+    </div>
+    <div class="wall" id="wall"></div>
+    <p class="sr" id="wallSay" role="status"></p>
+  </section>
+
+  <section id="design" class="design" data-tone="iris" aria-labelledby="desHead">
+    <div class="stage"><img id="ringA" alt="" width="840" height="840" loading="lazy"><img id="ringB" alt="" width="840" height="840" aria-hidden="true" loading="lazy"></div>
+    <form id="ringForm">
+      <h2 id="desHead">Design a ring</h2>
+      <p>Choose the stone and the room changes with it.</p>
+      <fieldset><legend>Stone</legend><div class="picks" id="stones"></div></fieldset>
+      <fieldset><legend>Metal</legend><div class="picks" id="metals"></div></fieldset>
+      <fieldset><legend>Stone size, in carats</legend><div class="picks" id="carats"></div></fieldset>
+      <div class="pair">
+        <label>Ring size <select id="ringSize"></select></label>
+        <label>Engraving inside the band <input id="engrave" maxlength="18" autocomplete="off" placeholder="Up to 18 letters"></label>
+      </div>
+      <button type="button" class="link" data-open="sizes">Find your ring size</button>
+      <div class="total"><output id="ringPrice" for="ringForm"></output><button class="btn pale" type="submit">Add to bag</button></div>
+      <p class="small">The picture shows a 1 carat stone. Price includes GST.</p>
+    </form>
+  </section>
+
+  <section class="price" aria-labelledby="priceHead">
+    <div>
+      <h2 id="priceHead">You see what you pay for</h2>
+      <p>Every price here is worked out in the open: the weight of the metal at our rate, the making, the stones and the tax. Open any piece to see its own sum.</p>
+    </div>
+    <table><caption>Our rates, per gram</caption><tbody id="rates"></tbody><tfoot><tr><td colspan="2" id="ratesAt"></td></tr></tfoot></table>
+  </section>
+
+  <section id="visit" class="visit" aria-labelledby="visitHead">
+    <div class="where">
+      <h2 id="visitHead">Come and try it on</h2>
+      <p>Book an hour with us. We will have the pieces you like ready, and nobody will hurry you.</p>
+      <address id="address"></address>
+    </div>
+    <form id="visitForm" novalidate>
+      <label>Your name <input name="name" autocomplete="name" required></label>
+      <label>Phone <input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+      <div class="pair"><label>Day <input name="date" type="date" required></label><label>Time <select name="time" required></select></label></div>
+      <label>What would you like to see? <textarea name="note" rows="2" maxlength="300"></textarea></label>
+      <button class="btn pale" type="submit">Book the visit</button>
+      <p class="done" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer class="foot">
+  <form id="letterForm" novalidate>
+    <label for="letter">Hear about new pieces first</label>
+    <div><input id="letter" name="email" type="email" autocomplete="email" placeholder="Your email" required><button class="btn" type="submit">Join the list</button></div>
+    <p class="done" role="status"></p>
+  </form>
+  <ul>
+    <li><button type="button" data-open="sizes">Ring size guide</button></li>
+    <li><button type="button" data-open="care">Caring for jewellery</button></li>
+    <li><button type="button" data-open="saved">Saved pieces</button></li>
+    <li><button type="button" data-open="account">Your account and orders</button></li>
+  </ul>
+  <p class="small" id="payNote">A demonstration shop. The pieces are computer-made pictures, and no payment is taken.</p>
+</footer>
+
+<dialog id="piece" aria-labelledby="pieceName"></dialog>
+<dialog id="panel" aria-labelledby="panelHead"></dialog>
+<div id="toast" role="status"></div>
+<noscript><p class="nojs">This shop needs JavaScript to show its pieces.</p></noscript>
+<script src="shop.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
