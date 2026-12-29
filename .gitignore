@@ -1,6 +1,7 @@
 # real customers, orders and passwords never belong in a repository
 data/
 staff-login.txt
+online-setup-code.txt
 *.db
 *.db-shm
 *.db-wal

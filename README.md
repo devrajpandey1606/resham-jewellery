@@ -1,6 +1,6 @@
 # Resham, a jewellery shop
 
-### [Open the live demo](https://devrajpandey1606.github.io/resham-jewellery/)
+### [Open the live shop](https://resham-jewelries.pages.dev/)
 
 ![The opening page: an emerald ring in raspberry satin, with a string of pearls](docs/opening.jpg)
 
@@ -18,11 +18,11 @@ A full-stack jewellery shop: a storefront, a server, a database and a staff dash
 | --- | --- |
 | ![Staff and their roles, with test names](docs/staff.jpg) | ![Prices that follow the market](docs/prices.jpg) |
 
-**Built with** HTML, CSS and JavaScript in front, and C# with SQLite behind.
+**Built with** HTML, CSS and JavaScript in front. Behind it are two servers with the same rules: C# with SQLite for your own computer, and JavaScript with a D1 database for Cloudflare.
 
-> The live demo is the storefront only, because GitHub Pages cannot run a server. There, bags and orders stay in your own browser and prices are samples. Run it as below for accounts, staff tools, stock and live prices. The shop is made up, and no payment is taken.
+> The live shop is the whole thing: accounts, orders, visits, stock, staff tools and live metal prices. The shop itself is made up, and no payment is taken. The [storefront alone](https://devrajpandey1606.github.io/resham-jewellery/site/) also runs on GitHub Pages, where orders stay in your own browser.
 
-## Run the whole shop
+## Run it on your own computer
 
 You need Windows 10 or 11. Download this repository (**Code**, then **Download ZIP**), unzip it, and carry on here.
 
@@ -34,8 +34,25 @@ You need Windows 10 or 11. Download this repository (**Code**, then **Download Z
 | --- | --- |
 | `site/` | The pages, styles, scripts and pictures |
 | `server/` | The server: `Server.cs` (web and safety), `Shop.cs` (prices, orders, accounts), `Db.cs` (database) |
+| `cloudflare/` | The online server: `worker.js`, `build.ps1` to pack it, and `test-online.ps1` to test it |
 | `data/` | **Your real data:** `shop.db`, photos you add, and a backup for each of the last 7 days used. Copy this folder somewhere safe regularly, and never publish it |
 | `studio/` | The tool that made the pictures. The shop does not need it |
+
+## Put it online
+
+It runs on Cloudflare's free plan, with nothing to install.
+
+1. Pack the shop: `powershell -ExecutionPolicy Bypass -File cloudflare\build.ps1 -Out shop.zip`. It holds the pages, the server and your shop's details, prices, pieces and stock, but no orders, customers or passwords
+2. On Cloudflare, make a D1 database
+3. Under Workers & Pages, make a Pages project by direct upload, and give it `shop.zip`
+4. In its settings, add a D1 binding named `DB` to that database, then upload the zip again so it takes effect
+5. Open the shop once, which builds the database
+6. Make up a long setup code in capitals and numbers. In the database's console, store its SHA-256 fingerprint: `INSERT INTO settings VALUES('setup','"fingerprint"')`
+7. Open `/staff`, and use the code to become the owner. It works once
+
+To publish a change, pack and upload again. Orders, staff and prices stay in the database. The shop on your computer and the one online each have their own database, and do not copy from each other.
+
+Test a copy that has its own empty database with `cloudflare\test-online.ps1`. Never point it at the real shop.
 
 ## What staff can do
 
@@ -65,7 +82,7 @@ After the first start, change pieces and prices on the staff page. `site/shop.js
 
 ## How prices follow the market
 
-Every hour the server reads the world price of gold and platinum in rupees from gold-api.com, with xaus.com as a backup for gold. It adds the percentage on the Prices page (17.5% for gold, 15.4% for platinum: import duty and market premium), then works out 22K, 18K and platinum. Compare the 22K rate with other jewellers now and then and adjust the percentage if it drifts, especially when import duty changes.
+Once an hour the server reads the world price of gold and platinum in rupees from gold-api.com, with xaus.com as a backup for gold. It adds the percentage on the Prices page (17.5% for gold, 15.4% for platinum: import duty and market premium), then works out 22K, 18K and platinum. Compare the 22K rate with other jewellers now and then and adjust the percentage if it drifts, especially when import duty changes.
 
 - A jump of more than 8% waits for somebody to accept it
 - If the price cannot be fetched, the last good one stays
@@ -85,6 +102,7 @@ All animation lives in `site/motion.js` and `site/motion.css`, around one idea: 
 
 - The server works out every price itself. An order with a wrong or outdated price is refused
 - Passwords are stored only as slow, salted hashes (PBKDF2, SHA-512, 210,000 rounds), and guessing is blocked after a few tries
+- Online, the slow part of that hashing runs on the visitor's own device, so the password itself is never sent
 - Other websites cannot send orders or changes in a visitor's name
 - Two people cannot book the same time, or buy the last piece twice
 
@@ -94,7 +112,7 @@ The shop has no link to the staff page. Staff open its address directly.
 
 ## Before real customers use it
 
-- It answers **this computer only**. Going online needs a Windows host with HTTPS, or moving the server to another host's system
+- The C# server answers **this computer only**. Use the Cloudflare one to go online
 - No payment gateway is connected. Add the owner's own under Payments
 - No emails or texts are sent, so staff call customers
 - The name, address, rates, prices and pieces are samples. The shop also needs its own privacy and returns policy
