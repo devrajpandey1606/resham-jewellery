@@ -1,6 +1,6 @@
 # Resham, a jewellery shop
 
-### [Open the live shop](https://resham-jewelries.pages.dev/)
+### [Visit Resham Jewelries](https://resham-jewelries.pages.dev/)
 
 ![The opening page: an emerald ring in raspberry satin, with a string of pearls](docs/opening.jpg)
 
@@ -20,7 +20,7 @@ A full-stack jewellery shop: a storefront, a server, a database and a staff dash
 
 **Built with** HTML, CSS and JavaScript in front. Behind it are two servers with the same rules: C# with SQLite for your own computer, and JavaScript with a D1 database for Cloudflare.
 
-> The live shop is the whole thing: accounts, orders, visits, stock, staff tools and live metal prices. The shop itself is made up, and no payment is taken. The [storefront alone](https://devrajpandey1606.github.io/resham-jewellery/site/) also runs on GitHub Pages, where orders stay in your own browser.
+> The live shop is the whole thing: accounts, orders, visits, stock, staff tools and live metal prices. The shop itself is made up, and no payment is taken.
 
 ## Run it on your own computer
 
@@ -78,7 +78,7 @@ Each employee has their own username and password, and the server refuses anythi
 
 A new employee must swap their first password for their own before they see anything. When somebody leaves, untick **Can sign in**: they are out at once, and their name stays in the records.
 
-After the first start, change pieces and prices on the staff page. `site/shop.js` and `server/seed.json` are only the starting set, and `shop.js` is also what shows if `site/index.html` is opened as a plain file. In that case it is a demonstration that keeps orders in that browser.
+After the first start, change pieces and prices on the staff page. `site/shop.js` and `server/seed.json` are only the starting set, and `shop.js` is also what shows if `site/index.html` is opened as a plain file. In that case it keeps orders in that browser only.
 
 ## How prices follow the market
 
